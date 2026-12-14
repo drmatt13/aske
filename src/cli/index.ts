@@ -10,7 +10,7 @@ import {address,named,preset,workspace} from '../engine/workspace.js'
 import {loadCase,importCase} from '../examples/cases.js'
 import {depthmax} from '../examples/depthmax.js'
 import {domains,domain} from '../examples/domains.js'
-import {reembed,vectorSearch} from '../engine/vectors.js'
+import {fingerprint,rebuild,reembed,vectorSearch} from '../engine/vectors.js'
 import {ollama} from '../plugins/embed/ollama.js'
 import type {SearchOptions} from '../engine/retrieval.js'
 
@@ -24,6 +24,7 @@ const help=[
   '',
   '  graph create NAME (--preset PRESET | --manifest FILE) [--embedding ollama:qwen3-embedding:0.6b]',
   '  reembed NAME [--embedding ollama:qwen3-embedding:0.6b]',
+  '  evidence NAME QUERY [--file HASH] [--bytes N]   lexical plus semantic passages',
   '  example oj|faxon [--archive PATH]',
   '  example depthmax|'+domains.join('|'),
   '  promote FROM-GRAPH RECORD-ID TO-GRAPH',
@@ -170,6 +171,15 @@ export async function command(argv:string[]=process.argv.slice(2)):Promise<unkno
       const g=open(1,'embedding')
       const pin=g.manifest.embedding
       return reembed(g,await provider(v.embedding??(pin&&pin.plugin+':'+pin.model)))
+    }
+    case 'evidence':{
+      const g=open(2,'file bytes')
+      const index=await rebuild(g)
+      const pin=g.manifest.embedding!
+      const plugin=await provider(pin.plugin+':'+pin.model)
+      if(plugin.fingerprint()!==fingerprint(pin))throw Error('Model digest changed. Run reembed.')
+      const [vector]=await plugin.embed([arg],'query',new AbortController().signal)
+      return index.evidence(arg,vector,{file:v.file,bytes:v.bytes===undefined?undefined:integer(v.bytes)})
     }
     case 'search':{
       const g=open(2,'chunks records limit file type fields no-neighbors vector')

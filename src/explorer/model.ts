@@ -1,4 +1,4 @@
-import type {GraphView} from '../server/types.js'
+import type {GraphView,ImpactView} from '../server/types.js'
 import type {RecordRow,Link,Manifest} from '../engine/model.js'
 import type {SourceFile} from '../engine/sources.js'
 
@@ -7,6 +7,12 @@ export type Entry={id:string,type:string,label:string,band:number,stale:boolean,
 export type Edge={id:string,from:string,to:string,type:string,style:Style,reliance:'both'|'from'|'to'|'none',link?:Link}
 export type Indexed=ReturnType<typeof indexGraph>
 export type Scope='live'|'all'|'stale'
+export function loadEdges(from?:string,preview?:ImpactView):Edge[]{
+  if(!from||!preview)return []
+  return preview.hits.filter(h=>h.channel==='load').map(({id})=>({
+    id:'load:'+id,from,to:id,style:'load',type:'LOAD',reliance:'to'
+  }))
+}
 export const title=(name:string)=>name.split('-').map(w=>w.slice(0,1).toUpperCase()+w.slice(1)).join(' ')
 export const displayType=(type:string)=>type.includes('_')||type===type.toUpperCase()
   ?title(type.toLowerCase().replaceAll('_','-')):type.replace(/([a-z])([A-Z])/g,'$1 $2')

@@ -141,3 +141,9 @@ test('CLI examples create independent domain graphs',async t=>{
     assert.ok(report&&typeof report==='object'&&'records' in report&&Number(report.records)>=6)
   }
 })
+
+test('evidence needs the pinned local model and does not silently mix rankers',async t=>{
+  const {run,manifest}=setup(t)
+  await run('graph','create','notes','--manifest',manifest)
+  await assert.rejects(run('evidence','notes','rain'),/reembed/)
+})

@@ -1,3 +1,4 @@
+import {packEvidence,type EvidenceOptions} from './evidence.js'
 import {createHash} from 'node:crypto'
 import {closeSync,fsyncSync,ftruncateSync,openSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
@@ -147,6 +148,13 @@ export async function rebuild(g:Graph,store:VectorPlugin=new Exact()){
   await store.build(docs.map(d=>d.id),docs.map(d=>t.values.get(d.key)!))
   unchanged(g,head)
   return {
+    async evidence(text:string,query:Float32Array,options?:EvidenceOptions){
+      unchanged(g,head)
+      magnitude(query,pin.dimensions)
+      const result=await packEvidence(g,store,text,query,options)
+      unchanged(g,head)
+      return result
+    },
     async search(query:Float32Array,options:VectorOptions={}):Promise<SearchHit[]>{
       unchanged(g,head)
       magnitude(query,pin.dimensions)

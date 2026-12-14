@@ -9,3 +9,4 @@ export {reembed,rebuild,vectorSearch,fingerprint,type EmbedPlugin,type VectorPlu
   type VectorResult,type VectorOptions} from './engine/vectors.js'
 export {Exact} from './plugins/vectors/exact.js'
 export {ollama} from './plugins/embed/ollama.js'
+export type {Passage,EvidenceOptions} from './engine/evidence.js'

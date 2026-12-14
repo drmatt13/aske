@@ -1,7 +1,7 @@
 import {useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
 import {Focus,Minus,Orbit,Plus,RotateCcw,FileText} from 'lucide-react'
 import {front,layout,project,type Card,type Viewport} from './layout.js'
-import {displayType,type Edge,type Indexed} from './model.js'
+import {displayType,loadEdges,type Edge,type Indexed} from './model.js'
 import {styleColors,dash,threads} from './paint.js'
 import type {ImpactView} from '../server/types.js'
 
@@ -52,6 +52,7 @@ export default function GraphScene({graph,onGroup,onSelect,selected,preview,allL
   const causes=new Set(preview?.hits.flatMap(h=>h.causes.flatMap(c=>c.links)))
   const focus=(e:Edge)=>e.from===selected||e.to===selected||causes.has(e.id)
   const visible=graph.edges.filter(e=>selected?focus(e):allLinks||e.style!=='none'||!e.link)
+  for(const e of loadEdges(selected,preview)){visible.push(e);causes.add(e.id)}
   const obstacles=bands.map(b=>({x:b.x,y:b.y,width:mobile||b.index>4?b.width:scene.header,
     height:b.index>4?90:mobile?30:b.height}))
   const paths=threads(cards,visible,obstacles,{x:0,y:0,width,height},mobile)

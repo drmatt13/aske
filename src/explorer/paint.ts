@@ -17,7 +17,7 @@ export function threads(cards:Card[],edges:Edge[],obstacles:Box[],bounds:Box,com
   for(const e of edges){
     const a=dest.get(e.from),b=dest.get(e.to)
     if(!a||!b)continue
-    const id=[a.id,e.type,b.id].join('|')
+    const id=[a.id,e.type,b.id,e.style,e.reliance].join('|')
     if(!groups.has(id))groups.set(id,{a,b,edges:[]})
     groups.get(id)!.edges.push(e)
   }
@@ -52,6 +52,7 @@ export function threads(cards:Card[],edges:Edge[],obstacles:Box[],bounds:Box,com
     const text=first.type+(edges.length>1?' ×'+edges.length:'')
     const width=text.length*(compact?4.9:6.1)+8,height=compact?13:16
     let at=curve(.5),anchor=at
+    let placed=false
     outer:for(const radius of [0,16,32,48,64,88,115]){
       for(const t of [.5,.38,.62,.25,.75,.15,.85]){
         const point=curve(t)
@@ -61,9 +62,24 @@ export function threads(cards:Card[],edges:Edge[],obstacles:Box[],bounds:Box,com
           anchor=point
           at=center(rect)
           avoid.push(rect)
+          placed=true
           break outer
         }
       }
+    }
+    if(!placed){
+      // Dense mobile views can exhaust every slot along a curve. Pick the
+      // nearest clear space on the poster and draw the existing leader.
+      let best=Infinity
+      for(let y=3;y+height<bounds.height;y+=6)for(let x=3;x+width<bounds.width;x+=6){
+        const rect={x,y,width,height}
+        const point=center(rect)
+        const distance=(anchor.x-point.x)**2+(anchor.y-point.y)**2
+        if(distance>=best||avoid.some(b=>collides(b,rect)))continue
+        best=distance
+        at=point
+      }
+      avoid.push({x:at.x-width/2,y:at.y-height/2,width,height})
     }
     return {key,a,b,edges,first,path,p,q,at,anchor,width,height,text}
   })
