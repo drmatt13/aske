@@ -10,7 +10,7 @@ const hash=z.string().regex(/^[0-9a-f]{64}$/)
 const header=z.strictObject({
   commit:z.int().positive(),previous:hash,body:hash,count:z.int().positive(),
   author:z.string().trim().min(1),at:z.iso.datetime({offset:true}),key:z.string().min(1).optional(),
-  intent:hash.optional(),seal:hash
+  intent:hash.optional(),edits:z.record(z.string(),hash).optional(),seal:hash
 })
 export type Stamp=z.infer<typeof header>
 export type Tip={head:number,previous:string,offset:number,size:number}
@@ -109,7 +109,7 @@ export function readLog(dir:string,consume?:(stamp:Stamp,rows:unknown[])=>void,a
   return tip
 }
 
-export function append(dir:string,tip:Tip,rows:Row[],info:Pick<Stamp,'author'|'at'|'key'|'intent'>){
+export function append(dir:string,tip:Tip,rows:Row[],info:Pick<Stamp,'author'|'at'|'key'|'intent'|'edits'>){
   const path=join(dir,'log.jsonl')
   const size=safe(path)?.size??0
   if(size!==tip.size)throw Error('Stale writer, reopen the graph')

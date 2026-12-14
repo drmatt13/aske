@@ -45,7 +45,7 @@ export class State {
     return this.records.filter(r=>r.status==='proposed'&&!r.rejectedAt&&r.replaces?.includes(id)).map(r=>r.id)
   }
 
-  prepare(raw:unknown[],author:string,at:string){
+  prepare(raw:unknown[],author:string,at:string,whole=false){
     const taken=new Set<string>()
     return raw.map(value=>{
       const d=draft.parse(value)
@@ -65,7 +65,7 @@ export class State {
       const prior=this.get(id)
       if(d.version!==undefined&&d.version!==(prior?.version??0)+1)throw Error('Version conflict '+id)
       const stamp=d.kind==='record'?{author,at}:{}
-      return rowSchema.parse({status:'active',...prior,...d,...stamp,version:(prior?.version??0)+1})
+      return rowSchema.parse({status:'active',...(whole?{}:prior),...d,...stamp,version:(prior?.version??0)+1})
     })
   }
 
@@ -92,6 +92,17 @@ export class State {
     if(!this.graphVersion&&!graph)throw Error('Missing manifest')
     const get:Lookup=id=>next.get(id)??this.get(id)
     const m=this.manifest
+    const checkAttribution=(link:Link,a:RecordRow)=>{
+      const rule=m.records[a.type]
+      if(!rule?.attribution||link.status==='retired'||link.status==='superseded')return
+      for(const [key,value] of Object.entries(a.fields)){
+        const spec=rule.fields?.[key]??m.fields?.[key]
+        const field=typeof spec==='object'&&'list'in spec?spec.list:spec
+        if(typeof field==='object'&&'ref'in field&&m.entities.includes(field.ref)&&
+          (Array.isArray(value)?value.includes(link.to):value===link.to))
+          throw Error('Attribution uses a field reference only')
+      }
+    }
     const frame=rows.find(r=>r.kind==='context')??this.context
     if(context)for(const r of this.records)if(!next.has(r.id)&&active(r))checkFields(m,r,get,frame)
     for(const r of next.values()){
@@ -105,8 +116,7 @@ export class State {
         if(!rule||r.id!==linkId(r)||a?.kind!=='record'||b?.kind!=='record'||a.id===b.id)
           throw Error('Invalid link '+r.id)
         if(m.requireNote&&!r.note)throw Error('Link requires explanation')
-        if(m.records[a.type].attribution&&m.entities.includes(b.type)&&Object.values(a.fields).includes(b.id))
-          throw Error('Attribution uses a field reference only')
+        checkAttribution(r,a)
         for(const [end,record] of [['from',a],['to',b]] as const){
           const allowed=rule[end]
           const entity=m.entities.includes(record.type)
@@ -115,6 +125,9 @@ export class State {
         }
       }else if(r.kind==='record'){
         checkFields(m,r,get,frame)
+        if(m.records[r.type].attribution)for(const link of this.incident(r.id)){
+          if(link.from===r.id&&!next.has(link.id))checkAttribution(link,r)
+        }
         if(old?.kind==='record'&&old.status==='active'&&r.status==='proposed')throw Error('Propose a successor instead')
         if(old?.kind==='record'&&old.proposalSet&&r.status!=='proposed'&&old.status==='proposed'){
           for(const id of old.proposalSet)if(next.get(id)?.status!==r.status)

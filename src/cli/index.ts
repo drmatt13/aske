@@ -37,6 +37,7 @@ const help=[
   '  locate NAME HASH (--lines FIRST:LAST | --pages FIRST:LAST)',
   '  resolve NAME LOCATOR-JSON',
   '  record add|set NAME JSON',
+  '  commit NAME   validate and append edited or new Markdown records together',
   '  link add NAME FROM TYPE TO [--note TEXT] [--down-reason TEXT]',
   '  retire NAME ID --reason TEXT',
   '  search NAME QUERY [--chunks|--records] [--limit N] [--file HASH]',
@@ -167,6 +168,7 @@ export async function command(argv:string[]=process.argv.slice(2)):Promise<unkno
       g.retire(arg,v.reason,write)
       return g.get(arg)
     }
+    case 'commit':return {head:open(1).commitEdits(write)}
     case 'reembed':{
       const g=open(1,'embedding')
       const pin=g.manifest.embedding
