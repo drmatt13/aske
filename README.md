@@ -54,3 +54,11 @@ node dist/cli/index.js context oj-simpson docrec-glove-rockingham --bytes 8192
 ```
 
 The case preset requires a link explanation with `--note`. Original link IDs, authorship, phases and unresolved archive fields survive export. Source strength values are reconstructed from the two authored link dispositions. No strength drives a walk. Inferred attribution requires an assessor and basis. Declarative rules in a record type apply require, forbid or ordered checks to fields. A when clause matches literal strings or boolean presence. The special paths $context and $basis read the graph frame and the record inputs.
+
+## Open the explorer
+
+Run `npm run explore` from the checkout and open http://127.0.0.1:4590 in a browser. Use `node dist/cli/index.js explore --graphs DIR --port 4590` for a different workspace. This read-only server binds to loopback. It is intended for a trusted local machine. Use the host's access policy before sharing a workspace with other users.
+
+The four horizontal levels, source files, left execution lane and right entities panel follow each graph's manifest. Type stacks show counts. Matching links between stacks share one labelled line with a multiplicity. Select a stack to browse it, then choose a record for exact connections, rendered Markdown and a rejection preview. The dot marks the affected end. Select All links for navigation and All statuses for proposals and history. Amber rings mark stale inputs. On small screens scroll the graph vertically to see the source files.
+
+Press / or Command-K to search, ↑ and ↓ to move, Enter to open and Escape to close. Focus the graph and use the arrow keys to orbit, Shift plus arrows to pan, + or − to zoom and 0 to reset. List view offers a keyboard-accessible directory.

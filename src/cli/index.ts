@@ -14,6 +14,7 @@ const help=[
   '',
   '  graph create NAME (--preset PRESET | --manifest FILE)',
   '  example oj|faxon [--archive PATH]',
+  '  explore [--port 4590]',
   '  graph list | graph show NAME | graph check NAME',
   '  ingest NAME FILE [--format text|markdown|code|pdf|external] [--language LANG]',
   '                   [--reliability LABEL] [--synthetic] [--replace HASH]',
@@ -42,7 +43,7 @@ const options={
   format:string,language:string,reliability:string,synthetic:flag,replace:string,uri:string,commit:string,path:string,
   file:string,lines:string,pages:string,note:string,'down-reason':string,reason:string,
   chunks:flag,records:flag,limit:string,type:string,fields:string,event:string,
-  bytes:string,continuation:string,'no-neighbors':flag
+  bytes:string,continuation:string,'no-neighbors':flag,port:string
 }
 const read=(file:string)=>readFileSync(file==='-'?0:file,'utf8')
 const input=(s:string)=>json(s==='-'?read(s):s.startsWith('@')?read(s.slice(1)):s)
@@ -72,6 +73,14 @@ export async function command(argv:string[]=process.argv.slice(2)):Promise<unkno
   }
 
   switch(action){
+    case 'explore':{
+      check(0,'port')
+      const {serve}=await import('../server/index.js')
+      const port=v.port?integer(v.port):4590
+      await serve(root,port)
+      console.log('ASKĒ  http://127.0.0.1:'+port)
+      return
+    }
     case 'example':{
       check(1,'archive')
       const g=importCase(root,await loadCase(name,v.archive))

@@ -19,12 +19,13 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && vite build src/explorer --outDir ../../dist/explorer-app --emptyOutDir --logLevel error",
     "test:unit": "node --test --test-reporter=dot \"dist/**/*.test.js\"",
     "test:integration": "node --test --test-reporter=dot \"dist/**/*.integration.js\"",
     "test": "npm run build && npm run test:unit && npm run test:integration",
     "check": "npm test && npm pack --dry-run --ignore-scripts --silent --cache ./node_modules/.cache/npm",
-    "aske": "node dist/cli/index.js"
+    "aske": "node dist/cli/index.js",
+    "explore": "node dist/cli/index.js explore"
   },
   "dependencies": {
     "zod": "4.6.7"
