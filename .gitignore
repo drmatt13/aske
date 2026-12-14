@@ -1,0 +1,5 @@
+node_modules/
+dist/
+knowledge-graphs/
+.DS_Store
+*.tgz
