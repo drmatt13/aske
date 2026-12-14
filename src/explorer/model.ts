@@ -7,6 +7,11 @@ export type Entry={id:string,type:string,label:string,band:number,stale:boolean,
 export type Edge={id:string,from:string,to:string,type:string,style:Style,reliance:'both'|'from'|'to'|'none',link?:Link}
 export type Indexed=ReturnType<typeof indexGraph>
 export type Scope='live'|'all'|'stale'
+export function relationshipLabel(m:Manifest,e:Edge,id:string){
+  if(!e.link)return displayType(e.type)
+  const label=m.links[e.type].labels[e.from===id?0:1]
+  return label+(e.link.status==='active'?'':' · '+e.link.status)
+}
 export function loadEdges(from?:string,preview?:ImpactView):Edge[]{
   if(!from||!preview)return []
   return preview.hits.filter(h=>h.channel==='load').map(({id})=>({

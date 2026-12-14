@@ -1,7 +1,7 @@
 import {closeSync,existsSync,fsyncSync,ftruncateSync,lstatSync,mkdirSync,openSync,
   readFileSync,readdirSync,renameSync,rmdirSync,unlinkSync,writeFileSync,writeSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
-import {basename,dirname,join,resolve} from 'node:path'
+import {basename,join,resolve} from 'node:path'
 import {z} from 'zod'
 import {canonical,json,sha} from './codec.js'
 import type {Row} from './model.js'

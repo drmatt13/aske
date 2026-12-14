@@ -13,3 +13,14 @@ test('frontmatter holds full outgoing links and literal strings, edits break ren
   assert.match(md,/links: \[\]/)
   assert.ok(!clean(md.replace('3.10','3.11')))
 })
+
+test('generated relationships distinguish retired and proposed links from active evidence',()=>{
+  const row:RecordRow={id:'result',kind:'record',title:'Result',type:'Idea',status:'active',version:1,
+    author:'writer',at:new Date().toISOString(),fields:{},basis:[],sources:[]}
+  const md=render(row,manifest.parse(sample),['retired','proposed','active'].map((s,i)=>({
+    kind:'link',id:'rel-'+i,from:'result',to:'input-'+i,type:'USES',version:1,status:s as RecordRow['status']
+  })),()=>undefined,()=>'',()=>undefined)
+  assert.match(md,/- Uses .*input-0.*retired/)
+  assert.match(md,/- Uses .*input-1.*proposed/)
+  assert.match(md,/- Uses input-2\n/)
+})

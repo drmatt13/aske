@@ -2,12 +2,12 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createHashHistory,createRootRoute,createRouter,RouterProvider} from '@tanstack/react-router'
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query'
-import {ArrowLeft,ArrowRight,BookOpen,ChevronDown,ChevronRight,CircleHelp,FileText,Layers,
+import {ArrowLeft,BookOpen,ChevronDown,ChevronRight,CircleHelp,FileText,Layers,
   List,LoaderCircle,Network,RefreshCw,Search,TriangleAlert,X} from 'lucide-react'
 import {Brand} from './Brand.js'
 import {Planes} from './Planes.js'
 import GraphScene from './Scene.js'
-import {displayType,indexGraph,request,search,title,type Entry,type Indexed,type Scope} from './model.js'
+import {displayType,indexGraph,relationshipLabel,request,search,title,type Entry,type Indexed,type Scope} from './model.js'
 import {styleColors} from './paint.js'
 import type {GraphView,ImpactView} from '../server/types.js'
 import '@fontsource-variable/geist'
@@ -72,12 +72,13 @@ function Inspector({node,graph,select,show,preview,run}:{node:Entry,graph:Indexe
       {!hits.length&&<p>No downstream review flags.</p>}
     </section>}
     {r?.basis.filter(p=>p.graph).map(p=><button key={p.graph+p.id} className="action"
-      onClick={()=>show(p.graph!,p.id)}><ArrowLeft size={16}/>From {p.graph} · v{p.version}</button>)}
+      title="Open the current source record" onClick={()=>show(p.graph!,p.id)}>
+      <ArrowLeft size={16}/>From {p.graph} · v{p.version}</button>)}
     {links.length>0&&<details className="link-list"><summary>{links.length} connections</summary>
       {links.map((e,i)=>{
-        const own=e.from===id,other=own?e.to:e.from
+        const other=e.from===id?e.to:e.from
         return <button key={e.id+i} onClick={()=>select(other)}><small style={{color:styleColors[e.style]}}>
-          {e.link?graph.manifest.links[e.type].labels[own?0:1]:displayType(e.type)}</small>
+          {relationshipLabel(graph.manifest,e,id)}</small>
           {graph.byId.get(other)?.label}</button>
       })}</details>}
     <h3><FileText size={15}/>{r?'Markdown':'Source text'}</h3>
@@ -216,7 +217,7 @@ function Explorer(){
               </select>
             </div>
           </div>
-          {!visible.length?<Notice>{scope==='stale'?'No stale records.':'No records or files in this view.'}</Notice>:
+          {!visible.length&&(list||scope==='stale')?<Notice>{scope==='stale'?'No stale records.':'No records or files in this view.'}</Notice>:
           list?<div className="directory"><Rows items={visible} select={select}/></div>:
           <GraphScene key={id} graph={graph} selected={selected?.id} preview={preview} allLinks={allLinks}
             onGroup={(ids,label)=>showPanel({ids,label})} onSelect={select}/>}

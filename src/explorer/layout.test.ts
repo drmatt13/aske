@@ -58,3 +58,14 @@ test('the optional sibling hop has its own dotted preview edge and affected endp
   assert.equal(dash.load,'1 4')
   assert.equal(styleColors.load,'#b4199d')
 })
+
+test('historical link labels in the inspector include the stored disposition',async()=>{
+  const {relationshipLabel}=await import('./model.js')
+  const m=manifest.parse(sample)
+  const record={kind:'record' as const,fields:{},basis:[],sources:[],version:1,status:'active' as const,author:'test',at:''}
+  const graph=indexGraph({manifest:m,name:m.name,head:1,files:[],stale:[],records:[
+    {...record,type:'Idea',id:'a',title:'A'},{...record,type:'Datum',id:'b',title:'B'}],
+    links:[{id:'l',kind:'link',version:1,status:'proposed',from:'a',to:'b',type:'USES'}]},'all')
+  assert.equal(relationshipLabel(m,graph.edges[0],'b'),'Used by · proposed')
+  assert.equal(relationshipLabel(m,graph.edges[0],'a'),'Uses · proposed')
+})
