@@ -6,6 +6,7 @@ import {Graph} from '../engine/graph.js'
 import {address,list} from '../engine/workspace.js'
 import {asset} from './assets.js'
 import type {GraphView} from './types.js'
+import {planeView} from './planes.js'
 
 const app=fileURLToPath(new URL('../explorer-app',import.meta.url))
 const csp=[
@@ -29,13 +30,14 @@ function api(root:string,parts:string[],query:URLSearchParams){
   const g=Graph.open(address(root,name),{repair:false})
   if(parts.length===2){
     const peers=new Map<string,Graph>()
-    const stale=g.stale(peer=>{
+    const openPeer=(peer:string)=>{
       if(!names.includes(peer))return
       if(!peers.has(peer))peers.set(peer,Graph.open(address(root,peer),{repair:false}))
       return peers.get(peer)
-    })
+    }
+    const stale=g.stale(openPeer)
     return {name,head:g.head,manifest:g.manifest,context:g.context,records:g.records,links:g.links,
-      files:g.files,stale:stale.map(r=>r.id)} satisfies GraphView
+      files:g.files,stale:stale.map(r=>r.id),area:planeView(g,openPeer)} satisfies GraphView
   }
   if(parts.length===4){
     const row=g.get(id)

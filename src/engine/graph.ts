@@ -2,7 +2,7 @@ import {existsSync,mkdirSync,readFileSync,readdirSync,rmdirSync,unlinkSync} from
 import {dirname,join,resolve} from 'node:path'
 import {z} from 'zod'
 import {active,canonical,json,label,manifest,readable,rowSchema,sha,
-  type Pin,type RecordRow} from './model.js'
+  type Embedding,type Pin,type RecordRow} from './model.js'
 import {State,pinState} from './state.js'
 import {append,atomic,empty,inspect,locked,readLog,safe,type Tip} from './log.js'
 import {clean,recordPath,render} from './markdown.js'
@@ -62,6 +62,15 @@ export class Graph {
   get context(){return this.state.context}
   get(id:string){return this.state.get(id)}
   version(id:string,n:number){return this.state.versions.get(id)?.[n-1]}
+  withWriter<T>(task:()=>T):T{
+    return locked(this.dir,()=>{
+      this.assertCurrent()
+      return task()
+    })
+  }
+  configureEmbedding(embedding:Embedding,store:string){
+    return this.commit([{kind:'graph',value:{...this.manifest,embedding,vectorStore:{plugin:store}}}])
+  }
   pending(id:string){return this.state.pending(id)}
   incident(id:string){return this.state.incident(id)}
   private assertCurrent(){
@@ -220,6 +229,29 @@ export class Graph {
     const row=this.get(id)
     if(!row)throw Error('Unknown object')
     return this.commit([{...row,version:row.version+1,status:'retired',reason}],options)
+  }
+  promote(id:string,to:Graph,options:Write={}){
+    this.assertCurrent()
+    const r=this.get(id)
+    if(r?.kind!=='record'||!active(r))throw Error('Promote an active record')
+    if(to.manifest.name===this.manifest.name||to.dir===this.dir)throw Error('Choose a different graph')
+    if(to.get(id)||!to.manifest.records[r.type])throw Error('Incompatible destination or ID collision')
+    const payloads=new Set(r.sources.map(s=>s.file))
+    for(const hash of payloads){
+      const f=this.get(hash)
+      if(f?.kind!=='file')throw Error('Missing source')
+      const known=to.get(hash)
+      if(known?.kind==='file'&&known.status==='active')continue
+      if(f.format==='external'||known)throw Error('Destination needs an active copy of '+f.name)
+      if(f.format==='code'&&to.files.some(other=>other.status==='active'&&other.name===f.name))
+        throw Error('Conflicting code at destination')
+      this.verify(hash)
+      const {format,language,synthetic,reliability}=f
+      to.ingest(f.name,this.readSource(original(f)),{format,language,synthetic,reliability,author:options.author})
+    }
+    const {title,summary,text,fields,sources,type}=r
+    return to.commit([{kind:'record',id,type,title,summary,text,fields,sources,
+      basis:[{graph:this.manifest.name,id,version:r.version}]}],options)
   }
   impact(origin:string,event:'accept'|'reject'='reject'){
     if(this.get(origin)?.kind!=='record')throw Error('Unknown record '+origin)

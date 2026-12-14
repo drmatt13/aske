@@ -5,3 +5,7 @@ export {manifest,level,slug,linkId,readable,active,canonical,sha,json,
 export {impact,type Channel,type Hit} from './engine/impact.js'
 export {locatorSchema,lineLocator,type SourceFile,type IngestOptions,type Locator,type Chunk} from './engine/sources.js'
 export {Catalog,type SearchOptions,type SearchHit,type ContextOptions} from './engine/retrieval.js'
+export {reembed,rebuild,vectorSearch,fingerprint,type EmbedPlugin,type VectorPlugin,
+  type VectorResult,type VectorOptions} from './engine/vectors.js'
+export {Exact} from './plugins/vectors/exact.js'
+export {ollama} from './plugins/embed/ollama.js'

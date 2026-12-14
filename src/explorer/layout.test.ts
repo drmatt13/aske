@@ -22,6 +22,7 @@ test('band labels and positions come from the manifest at every viewport',()=>{
     assert.deepEqual(view.bands.map(b=>b.label),['Direction','Analysis','Grounding','Sources','Source files','Execution plane','Entities'])
     assert.ok(view.bands[5].x<view.bands[0].x&&view.bands[6].x>view.bands[1].x)
     assert.ok(view.bands[4].y>view.bands[3].y)
+    if(view.mobile)assert.ok(view.cards.filter(c=>c.band>4).every(c=>c.height>=60))
     assert.equal(view.cards.flatMap(c=>c.nodes).length,records.length)
     for(const c of view.cards)assert.ok(c.x>=0&&c.x+c.width<=view.width)
   }

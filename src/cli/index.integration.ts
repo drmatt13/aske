@@ -118,3 +118,17 @@ test('bin entry prints help, accepts JSON from stdin and exits nonzero on failur
   assert.match(unknown.stderr,/Unknown command/)
   assert.equal(unknown.stdout,'')
 })
+
+test('vector selection is explicit, reports fallback and rejects other providers',async t=>{
+  const {manifest,run}=setup(t)
+  await assert.rejects(run('graph','create','demo','--manifest',manifest,'--embedding','unknown:zero'),/Unsupported embedding/)
+  await run('graph','create','demo','--manifest',manifest)
+  await run('record','add','demo','{"type":"Datum","title":"Basalt"}')
+  const result=await run('search','demo','basalt','--vector')
+  assert.ok(result&&typeof result==='object'&&'ranker' in result&&'hits' in result&&'message' in result)
+  assert.equal(result.ranker,'bm25')
+  assert.match(String(result.message),/No embedding/)
+  assert.ok(Array.isArray(result.hits))
+  assert.equal(result.hits[0].id,'basalt')
+  await assert.rejects(run('reembed','demo','--embedding','unknown:zero'),/Unsupported embedding/)
+})

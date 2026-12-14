@@ -125,6 +125,14 @@ export class Catalog {
     return [map.get(c.ordinal-1),map.get(c.ordinal+1)].filter((x):x is Chunk=>!!x)
   }
 
+  matches(options:SearchOptions={}){
+    const matches=filter(searchSchema.parse(options))
+    return (id:string)=>{
+      const item=this.items.get(id)
+      return !!item&&matches(item)
+    }
+  }
+
   lexical(query:string,options:SearchOptions={}):Score[]{
     const o=searchSchema.parse(options)
     const corpus=this.corpora.get(o.kind==='chunk'?'chunk':o.status)

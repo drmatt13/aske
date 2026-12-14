@@ -44,3 +44,16 @@ test('manual pending edits survive open and block clobbering writes',t=>{
   assert.equal(readFileSync(file,'utf8'),edit)
   assert.throws(()=>loaded.commit([record('x')]),/Pending edit/)
 })
+test('a vector store uses exact pre-ranking filters and a versioned manifest pin',t=>{
+  const root=mkdtempSync(join(tmpdir(),'aske-pin-'))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  const g=Graph.create(join(root,'test'),sample)
+  g.commit([record('item'),record('other','Goal')])
+  const before=g.head
+  const matches=g.index.matches({type:'Datum'})
+  assert.ok(matches('item')&&!matches('other'))
+  assert.throws(()=>g.withWriter(()=>g.commit([record('collision')])))
+  const head=g.configureEmbedding({plugin:'demo',model:'small',digest:'test',dimensions:2,input:'plain',metric:'cos'},'exact')
+  assert.equal(head,before+1)
+  assert.equal(Graph.open(g.dir).manifest.embedding?.dimensions,2)
+})

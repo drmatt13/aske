@@ -231,4 +231,20 @@ em{color:#8d5100;font-style:normal}
   .band-5 h2,.band-6 h2{font-family:"Geist Variable",sans-serif;font-weight:600;margin:5px 0}
   .stack{padding:4px 6px;border-radius:6px}
   .stack:before{display:none}
+  .stack-5,.stack-6{padding-inline:2px;text-align:center}
+}
+.planes{display:flex;align-items:center;gap:12px;border-bottom:1px solid #c7d7dd;overflow:auto;flex:none;padding:12px 0;white-space:nowrap}
+.planes strong{font-size:14px;margin-right:9px}
+.plane{padding:6px 9px;border:1px solid #c1d0d4;background:white;border-radius:7px;font-size:13px;font-weight:530}
+.plane[aria-current=page]{color:white;background:#173f55;border-color:#173f55}
+.promotion{display:grid;gap:2px;color:#226281;font:10px var(--mono);text-align:center}
+.promotion svg{height:9px;width:100%;min-width:58px}
+.promotion.outdated{color:#9b5500}
+.promotion:hover,.plane:hover{box-shadow:0 0 0 2px #91bacb}
+@container(max-width:780px){
+  .planes strong{display:none}
+  .planes{gap:5px;padding:7px 0}
+  .plane{font-size:10px;padding:6px 4px}
+  .promotion{font-size:8px;white-space:normal;overflow-wrap:anywhere}
+  .promotion svg{min-width:21px}
 }

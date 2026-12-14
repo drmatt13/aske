@@ -10,7 +10,7 @@ export const front:Viewport={yaw:0,pitch:0,x:0,y:0,zoom:1}
 
 export function layout(graph:Indexed,w:number,h:number){
   const width=Math.max(320,w),mobile=width<760
-  const lane=mobile?Math.max(54,Math.floor(width*.155)):Math.min(188,Math.floor(width*.137))
+  const lane=mobile?Math.max(62,Math.floor(width*.17)):Math.min(188,Math.floor(width*.137))
   const gap=mobile?5:10
   const inset=mobile?6:14
   const header=mobile?0:Math.min(165,Math.max(134,Math.round(width*.125)))
@@ -32,10 +32,11 @@ export function layout(graph:Indexed,w:number,h:number){
   }
   const rows=(i:number)=>Math.ceil(groups[i].size/cols(i))
   const cardHeight=mobile?42:54
+  const sideHeight=mobile?64:cardHeight
   const heights=groups.slice(0,5).map((_,i)=>
     Math.max(i===4?86:94,Math.max(1,rows(i))*(cardHeight+rowGap)+(mobile?58:25)))
   const natural=heights.reduce((a,b)=>a+b)+4*gap
-  const total=Math.max(h,natural,Math.max(rows(5),rows(6))*(cardHeight+rowGap)+heights[4]+150)
+  const total=Math.max(h,natural,Math.max(rows(5),rows(6))*(sideHeight+rowGap)+heights[4]+150)
   const cards:Card[]=[],bands:Band[]=[]
   let y=0
   for(let i=0;i<7;i++){
@@ -54,8 +55,9 @@ export function layout(graph:Indexed,w:number,h:number){
     for(const [j,type] of types.entries()){
       const row=Math.floor(j/ncols),n=Math.min(ncols,types.length-row*ncols)
       const x=band.x+reserved+(band.width-reserved-n*(cardWidth+gap)+gap)/2+(j%ncols)*(cardWidth+gap)
-      const cy=band.y+offset+(band.height-offset-rows(i)*(cardHeight+rowGap)+rowGap)/2+row*(cardHeight+rowGap)
-      cards.push({id:i+'-'+type,type,nodes:groups[i].get(type)!,x,y:cy,width:cardWidth,height:cardHeight,band:i,depth})
+      const size=i>4?sideHeight:cardHeight
+      const cy=band.y+offset+(band.height-offset-rows(i)*(size+rowGap)+rowGap)/2+row*(size+rowGap)
+      cards.push({id:i+'-'+type,type,nodes:groups[i].get(type)!,x,y:cy,width:cardWidth,height:size,band:i,depth})
     }
   }
   return {width,height:total,bands,cards,mobile,header}

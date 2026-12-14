@@ -5,6 +5,7 @@ import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query'
 import {ArrowLeft,ArrowRight,BookOpen,ChevronDown,ChevronRight,CircleHelp,FileText,Layers,
   List,LoaderCircle,Network,RefreshCw,Search,TriangleAlert,X} from 'lucide-react'
 import {Brand} from './Brand.js'
+import {Planes} from './Planes.js'
 import GraphScene from './Scene.js'
 import {displayType,indexGraph,request,search,title,type Entry,type Indexed,type Scope} from './model.js'
 import {styleColors} from './paint.js'
@@ -198,6 +199,7 @@ function Explorer(){
       !view||!graph||!all?<Notice busy>Loading {id}…</Notice>:
       <main>
         <div className="workspace">
+          <Planes view={view} go={go}/>
           <div className="intro">
             <div><div className="heading"><h1>{caption(view)}</h1>
               {view.context&&<button title="Graph context" aria-label="Graph context" onClick={()=>showPanel('context')}><BookOpen size={18}/></button>}

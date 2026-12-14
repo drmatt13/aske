@@ -8,12 +8,24 @@ import {json,label,linkId,slug} from '../engine/model.js'
 import {locatorSchema} from '../engine/sources.js'
 import {address,named,preset,workspace} from '../engine/workspace.js'
 import {loadCase,importCase} from '../examples/cases.js'
+import {depthmax} from '../examples/depthmax.js'
+import {reembed,vectorSearch} from '../engine/vectors.js'
+import {ollama} from '../plugins/embed/ollama.js'
+import type {SearchOptions} from '../engine/retrieval.js'
+
+async function provider(name?:string){
+  if(name!=='ollama:qwen3-embedding:0.6b')throw Error('Unsupported embedding. Use --embedding ollama:qwen3-embedding:0.6b')
+  return ollama()
+}
 
 const help=[
   'ASKĒ   aske [--graphs DIR] [--author NAME] COMMAND',
   '',
-  '  graph create NAME (--preset PRESET | --manifest FILE)',
+  '  graph create NAME (--preset PRESET | --manifest FILE) [--embedding ollama:qwen3-embedding:0.6b]',
+  '  reembed NAME [--embedding ollama:qwen3-embedding:0.6b]',
   '  example oj|faxon [--archive PATH]',
+  '  example depthmax',
+  '  promote FROM-GRAPH RECORD-ID TO-GRAPH',
   '  explore [--port 4590]',
   '  graph list | graph show NAME | graph check NAME',
   '  ingest NAME FILE [--format text|markdown|code|pdf|external] [--language LANG]',
@@ -26,7 +38,7 @@ const help=[
   '  link add NAME FROM TYPE TO [--note TEXT] [--down-reason TEXT]',
   '  retire NAME ID --reason TEXT',
   '  search NAME QUERY [--chunks|--records] [--limit N] [--file HASH]',
-  '                    [--type TYPE] [--fields JSON] [--no-neighbors]',
+  '                    [--type TYPE] [--fields JSON] [--no-neighbors] [--vector]',
   '  impact NAME ID [--event accept|reject]',
   '  stale NAME',
   '  context set NAME JSON',
@@ -42,7 +54,7 @@ const options={
   help:{...flag,short:'h'},graphs:string,author:string,manifest:string,preset:string,archive:string,
   format:string,language:string,reliability:string,synthetic:flag,replace:string,uri:string,commit:string,path:string,
   file:string,lines:string,pages:string,note:string,'down-reason':string,reason:string,
-  chunks:flag,records:flag,limit:string,type:string,fields:string,event:string,
+  chunks:flag,records:flag,limit:string,type:string,fields:string,event:string,embedding:string,vector:flag,
   bytes:string,continuation:string,'no-neighbors':flag,port:string
 }
 const read=(file:string)=>readFileSync(file==='-'?0:file,'utf8')
@@ -83,13 +95,21 @@ export async function command(argv:string[]=process.argv.slice(2)):Promise<unkno
     }
     case 'example':{
       check(1,'archive')
+      if(name==='depthmax')return depthmax(root).map(g=>g.manifest.name)
       const g=importCase(root,await loadCase(name,v.archive))
       return {name:g.manifest.name,records:g.records.length,links:g.links.length,files:g.files.length}
     }
+    case 'promote':{
+      const g=open(3)
+      const to=store.open(args[2])
+      g.promote(arg,to,write)
+      return to.get(arg)
+    }
     case 'graph create':{
-      check(1,'preset manifest')
+      check(1,'preset manifest embedding')
       if(!!v.manifest===!!v.preset)throw Error('Choose exactly one of --preset or --manifest')
       const value=v.manifest?named(json(read(v.manifest)),name):preset(v.preset!,name)
+      if(v.embedding)value.embedding=(await provider(v.embedding)).pin
       const g=Graph.create(address(root,name),value,write)
       return {name,head:g.head,dir:g.dir}
     }
@@ -145,12 +165,21 @@ export async function command(argv:string[]=process.argv.slice(2)):Promise<unkno
       g.retire(arg,v.reason,write)
       return g.get(arg)
     }
+    case 'reembed':{
+      const g=open(1,'embedding')
+      const pin=g.manifest.embedding
+      return reembed(g,await provider(v.embedding??(pin&&pin.plugin+':'+pin.model)))
+    }
     case 'search':{
-      const g=open(2,'chunks records limit file type fields no-neighbors')
+      const g=open(2,'chunks records limit file type fields no-neighbors vector')
       if(v.chunks&&v.records)throw Error('Search one namespace at a time')
       const fields=v.fields?z.record(z.string(),z.union([z.string(),z.boolean(),z.number()])).parse(input(v.fields)):undefined
-      return g.search(arg,{kind:v.chunks?'chunk':'record',file:v.file,type:v.type,fields,...neighbors,
-        ...(v.limit!==undefined?{limit:integer(v.limit)}:{})})
+      const filters:SearchOptions={kind:v.chunks?'chunk':'record',file:v.file,type:v.type,fields,...neighbors,
+        ...(v.limit!==undefined?{limit:integer(v.limit)}:{})}
+      if(!v.vector)return g.search(arg,filters)
+      const pin=g.manifest.embedding
+      const plugin=pin?await provider(pin.plugin+':'+pin.model).catch(()=>undefined):undefined
+      return vectorSearch(g,arg,plugin,filters)
     }
     case 'impact':
       return open(2,'event').impact(arg,z.enum(['accept','reject']).optional().parse(v.event))

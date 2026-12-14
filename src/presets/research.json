@@ -1,0 +1,323 @@
+{
+  "format": "aske/2",
+  "preset": "research",
+  "levels": [
+    {
+      "label": "Direction",
+      "types": [
+        "Strategy",
+        "Decision"
+      ]
+    },
+    {
+      "label": "Analysis",
+      "types": [
+        "Hypothesis",
+        "Finding",
+        "Discovery",
+        "KnowledgeGap",
+        "TradingPattern",
+        "Skill",
+        "Methodology",
+        "Feature"
+      ]
+    },
+    {
+      "label": "Grounding",
+      "types": [
+        "Observation",
+        "Evidence",
+        "Experiment",
+        "ExperimentResult",
+        "Validation",
+        "Failure",
+        "Trade",
+        "Experience",
+        "MarketRegime",
+        "MarketCatalyst"
+      ]
+    },
+    {
+      "label": "Sources",
+      "types": [
+        "ResearchPaper",
+        "CodeSpan",
+        "DatasetCard",
+        "ModelCard",
+        "Extract"
+      ]
+    }
+  ],
+  "entities": [
+    "Company",
+    "Security",
+    "Indicator",
+    "Dataset",
+    "Model"
+  ],
+  "execution": [
+    "ResearchProposal",
+    "WorkingState"
+  ],
+  "fields": {
+    "conditions": "string",
+    "data": "json",
+    "confidence": "string"
+  },
+  "records": {
+    "Observation": {},
+    "Hypothesis": {},
+    "Evidence": {},
+    "ResearchPaper": {},
+    "Company": {},
+    "Security": {},
+    "MarketCatalyst": {},
+    "MarketRegime": {},
+    "TradingPattern": {},
+    "Indicator": {},
+    "Feature": {},
+    "Dataset": {},
+    "Model": {},
+    "Strategy": {},
+    "Experiment": {
+      "fields": {
+        "signal": "string",
+        "regime": "string",
+        "horizon": "string",
+        "outcome": "string",
+        "reason": "string",
+        "contract": "string",
+        "procedure": "string",
+        "sections": {
+          "list": "string"
+        }
+      }
+    },
+    "ExperimentResult": {
+      "fields": {
+        "signal": "string",
+        "regime": "string",
+        "horizon": "string",
+        "outcome": "string",
+        "reason": "string"
+      }
+    },
+    "Validation": {
+      "fields": {
+        "signal": "string",
+        "regime": "string",
+        "horizon": "string",
+        "outcome": "string",
+        "reason": "string"
+      }
+    },
+    "Trade": {},
+    "Failure": {
+      "fields": {
+        "signal": "string",
+        "regime": "string",
+        "horizon": "string",
+        "outcome": "string",
+        "reason": "string"
+      }
+    },
+    "Discovery": {
+      "fields": {
+        "signal": "string",
+        "regime": "string",
+        "horizon": "string",
+        "outcome": "string",
+        "reason": "string"
+      }
+    },
+    "KnowledgeGap": {},
+    "ResearchProposal": {
+      "fields": {
+        "signal": "string",
+        "regime": "string",
+        "horizon": "string",
+        "outcome": "string",
+        "reason": "string"
+      }
+    },
+    "Decision": {},
+    "Skill": {
+      "fields": {
+        "contract": "string",
+        "procedure": "string",
+        "sections": {
+          "list": "string"
+        },
+        "outcome": "string"
+      }
+    },
+    "Methodology": {},
+    "Experience": {
+      "fields": {
+        "contract": "string",
+        "procedure": "string",
+        "sections": {
+          "list": "string"
+        },
+        "outcome": "string"
+      }
+    },
+    "WorkingState": {
+      "fields": {
+        "contract": "string",
+        "procedure": "string",
+        "sections": {
+          "list": "string"
+        },
+        "outcome": "string"
+      }
+    },
+    "Finding": {
+      "fields": {
+        "signal": "string",
+        "regime": "string",
+        "horizon": "string",
+        "outcome": "string",
+        "reason": "string"
+      }
+    },
+    "CodeSpan": {},
+    "DatasetCard": {},
+    "ModelCard": {},
+    "Extract": {}
+  },
+  "links": {
+    "SUPPORTS": {
+      "channel": "support",
+      "reliance": "to",
+      "labels": [
+        "Supports",
+        "Supported by"
+      ]
+    },
+    "CONTRADICTS": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Contradicts",
+        "Contradicted by"
+      ]
+    },
+    "DERIVED_FROM": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Derived from",
+        "Source for"
+      ]
+    },
+    "TESTED_BY": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Tested by",
+        "Tests"
+      ]
+    },
+    "VALIDATED_BY": {
+      "channel": "support",
+      "reliance": "from",
+      "labels": [
+        "Validated by",
+        "Validates"
+      ]
+    },
+    "INVALIDATED_BY": {
+      "channel": "contest",
+      "reliance": "from",
+      "labels": [
+        "Invalidated by",
+        "Invalidates"
+      ]
+    },
+    "IMPROVES_UPON": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Improves upon",
+        "Improved by"
+      ]
+    },
+    "DEPENDS_ON": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Depends on",
+        "Required by"
+      ]
+    },
+    "CORRELATED_WITH": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Correlated with",
+        "Correlated with"
+      ]
+    },
+    "PERFORMS_WELL_DURING": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Performs well during",
+        "Favors"
+      ]
+    },
+    "FAILS_DURING": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Fails during",
+        "Adverse for"
+      ]
+    },
+    "GENERATED_HYPOTHESIS": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Generated hypothesis",
+        "Inspired by"
+      ]
+    },
+    "REVEALS_KNOWLEDGE_GAP": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Reveals knowledge gap",
+        "Revealed by"
+      ]
+    },
+    "REPRODUCED_BY": {
+      "channel": "support",
+      "reliance": "from",
+      "labels": [
+        "Reproduced by",
+        "Reproduces"
+      ]
+    },
+    "INVOLVES": {
+      "labels": [
+        "Involves",
+        "Involved in"
+      ],
+      "channel": "none",
+      "reliance": "none",
+      "to": [
+        "Company",
+        "Security",
+        "Indicator",
+        "Dataset",
+        "Model"
+      ]
+    }
+  },
+  "impact": {
+    "accept": 2,
+    "reject": 3,
+    "sibling": false
+  }
+}
