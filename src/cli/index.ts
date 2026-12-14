@@ -9,6 +9,7 @@ import {locatorSchema} from '../engine/sources.js'
 import {address,named,preset,workspace} from '../engine/workspace.js'
 import {loadCase,importCase} from '../examples/cases.js'
 import {depthmax} from '../examples/depthmax.js'
+import {domains,domain} from '../examples/domains.js'
 import {reembed,vectorSearch} from '../engine/vectors.js'
 import {ollama} from '../plugins/embed/ollama.js'
 import type {SearchOptions} from '../engine/retrieval.js'
@@ -24,7 +25,7 @@ const help=[
   '  graph create NAME (--preset PRESET | --manifest FILE) [--embedding ollama:qwen3-embedding:0.6b]',
   '  reembed NAME [--embedding ollama:qwen3-embedding:0.6b]',
   '  example oj|faxon [--archive PATH]',
-  '  example depthmax',
+  '  example depthmax|'+domains.join('|'),
   '  promote FROM-GRAPH RECORD-ID TO-GRAPH',
   '  explore [--port 4590]',
   '  graph list | graph show NAME | graph check NAME',
@@ -96,7 +97,7 @@ export async function command(argv:string[]=process.argv.slice(2)):Promise<unkno
     case 'example':{
       check(1,'archive')
       if(name==='depthmax')return depthmax(root).map(g=>g.manifest.name)
-      const g=importCase(root,await loadCase(name,v.archive))
+      const g=domains.includes(name)?domain(root,name):importCase(root,await loadCase(name,v.archive))
       return {name:g.manifest.name,records:g.records.length,links:g.links.length,files:g.files.length}
     }
     case 'promote':{

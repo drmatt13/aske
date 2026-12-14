@@ -1,0 +1,190 @@
+{
+  "format": "aske/2",
+  "preset": "software",
+  "levels": [
+    {
+      "label": "Goals",
+      "types": [
+        "Requirement",
+        "Objective"
+      ]
+    },
+    {
+      "label": "Design",
+      "types": [
+        "Decision",
+        "Risk",
+        "BugHypothesis"
+      ]
+    },
+    {
+      "label": "Grounding",
+      "types": [
+        "TestResult",
+        "Benchmark",
+        "Incident",
+        "Observation"
+      ]
+    },
+    {
+      "label": "Sources",
+      "types": [
+        "CodeSpan",
+        "DocExtract",
+        "LogExtract"
+      ]
+    }
+  ],
+  "entities": [
+    "Service",
+    "Module",
+    "Dependency",
+    "Team"
+  ],
+  "execution": [
+    "Task",
+    "Change"
+  ],
+  "records": {
+    "Requirement": {
+      "fields": {
+        "acceptance": "string"
+      }
+    },
+    "Objective": {},
+    "Decision": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Risk": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "BugHypothesis": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "TestResult": {
+      "fields": {
+        "outcome": {
+          "enum": [
+            "passed",
+            "failed",
+            "inconclusive"
+          ]
+        },
+        "environment": "string"
+      }
+    },
+    "Benchmark": {
+      "fields": {
+        "metric": "string",
+        "value": "number",
+        "unit": "string"
+      }
+    },
+    "Incident": {
+      "fields": {
+        "observed": "date"
+      }
+    },
+    "Observation": {},
+    "CodeSpan": {},
+    "DocExtract": {},
+    "LogExtract": {},
+    "Service": {},
+    "Module": {},
+    "Dependency": {},
+    "Team": {},
+    "Task": {},
+    "Change": {}
+  },
+  "links": {
+    "DEPENDS_ON": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Depends on",
+        "Required by"
+      ]
+    },
+    "SUPPORTS": {
+      "channel": "support",
+      "reliance": "to",
+      "labels": [
+        "Supports",
+        "Supported by"
+      ]
+    },
+    "CONTRADICTS": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Contradicts",
+        "Contradicted by"
+      ]
+    },
+    "TESTED_BY": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Tested by",
+        "Tests"
+      ]
+    },
+    "VALIDATED_BY": {
+      "channel": "support",
+      "reliance": "from",
+      "labels": [
+        "Validated by",
+        "Validates"
+      ]
+    },
+    "REPRODUCED_BY": {
+      "channel": "support",
+      "reliance": "from",
+      "labels": [
+        "Reproduced by",
+        "Reproduces"
+      ]
+    },
+    "INVOLVES": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Involves",
+        "Involved in"
+      ],
+      "to": [
+        "Service",
+        "Module",
+        "Dependency",
+        "Team"
+      ]
+    }
+  }
+}

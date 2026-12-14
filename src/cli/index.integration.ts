@@ -132,3 +132,12 @@ test('vector selection is explicit, reports fallback and rejects other providers
   assert.equal(result.hits[0].id,'basalt')
   await assert.rejects(run('reembed','demo','--embedding','unknown:zero'),/Unsupported embedding/)
 })
+
+test('CLI examples create independent domain graphs',async t=>{
+  const {run}=setup(t)
+  for(const name of ['software','ml','biomedical','business','investigation']){
+    await run('example',name)
+    const report=await run('graph','check',name)
+    assert.ok(report&&typeof report==='object'&&'records' in report&&Number(report.records)>=6)
+  }
+})

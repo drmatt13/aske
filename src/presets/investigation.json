@@ -1,0 +1,216 @@
+{
+  "format": "aske/2",
+  "preset": "investigation",
+  "levels": [
+    {
+      "label": "Requirements",
+      "types": [
+        "Requirement",
+        "CaseObjective"
+      ]
+    },
+    {
+      "label": "Analysis",
+      "types": [
+        "Hypothesis",
+        "Assessment",
+        "Lead"
+      ]
+    },
+    {
+      "label": "Grounding",
+      "types": [
+        "Report",
+        "Statement",
+        "Observation",
+        "Event",
+        "Exhibit"
+      ]
+    },
+    {
+      "label": "Sources",
+      "types": [
+        "DocumentExtract",
+        "TranscriptExtract",
+        "ImageExtract"
+      ]
+    }
+  ],
+  "entities": [
+    "Person",
+    "Organization",
+    "Location",
+    "Vehicle",
+    "Device",
+    "Account"
+  ],
+  "execution": [
+    "Tasking"
+  ],
+  "records": {
+    "Requirement": {},
+    "CaseObjective": {},
+    "Hypothesis": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Assessment": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Lead": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Report": {
+      "fields": {
+        "credibility": {
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        }
+      }
+    },
+    "Statement": {
+      "fields": {
+        "credibility": {
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "speaker": {
+          "ref": "Person"
+        }
+      }
+    },
+    "Observation": {
+      "fields": {
+        "credibility": {
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        }
+      }
+    },
+    "Event": {
+      "fields": {
+        "credibility": {
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "date": "date"
+      }
+    },
+    "Exhibit": {
+      "fields": {
+        "credibility": {
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        }
+      }
+    },
+    "DocumentExtract": {},
+    "TranscriptExtract": {},
+    "ImageExtract": {},
+    "Person": {},
+    "Organization": {},
+    "Location": {},
+    "Vehicle": {},
+    "Device": {},
+    "Account": {},
+    "Tasking": {}
+  },
+  "links": {
+    "DEPENDS_ON": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Depends on",
+        "Required by"
+      ]
+    },
+    "SUPPORTS": {
+      "channel": "support",
+      "reliance": "to",
+      "labels": [
+        "Supports",
+        "Supported by"
+      ]
+    },
+    "CONTRADICTS": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Contradicts",
+        "Contradicted by"
+      ]
+    },
+    "INVOLVES": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Involves",
+        "Involved in"
+      ],
+      "to": [
+        "Person",
+        "Organization",
+        "Location",
+        "Vehicle",
+        "Device",
+        "Account"
+      ]
+    }
+  }
+}

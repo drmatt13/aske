@@ -31,7 +31,27 @@ A preset is one inert JSON object. Supply it with `graph create my-graph --manif
 }
 ```
 
+Use the exact JSON keys and nesting above. Empty record schemas are valid. Choose a dependency's channel by meaning. Use validity if changing an input calls a conclusion into question. For A relying on B, a link written from A to B has reliance "from". The two labels read from the source and target respectively. Support and contest express evidence for and against. Use none for identity, navigation and other associations.
+
 A record declares id (lowercase slug, optional for automatic naming), type and title. Summary, text, fields, sources and basis are optional except that a bottom-level record needs a locator. Field types are string, number, boolean, date, json, {"enum":["a","b"]}, {"ref":"Instrument"} or {"list":"string"}. Put mandatory field names in required. Link rules can restrict from and to to arrays of allowed types. Entities require explicit endpoint declarations and navigational links. For a person speaking, use a typed reference field. Record types and link names have no built-in behavior.
+
+## Start a graph
+
+The bundled presets are case, research, software, ml, biomedical, business and investigation. Run `example software` or replace software with another small example. Use `graph create` for an empty graph. From the checkout, define a short shell command and supply your own input file.
+
+```sh
+aske() { node dist/cli/index.js "$@"; }
+aske graph create desk --preset research
+aske ingest desk notes.txt --reliability B
+aske record add desk '{"type":"Observation","id":"reading","title":"First reading"}'
+aske record add desk '{"type":"Finding","id":"review","title":"Check the pattern","basis":[{"id":"reading","version":1}]}'
+aske link add desk review DEPENDS_ON reading
+aske impact desk reading
+aske record set desk '{"id":"reading","title":"Corrected reading"}'
+aske stale desk
+```
+
+For PDFs use `ingest desk paper.pdf`. For code use `ingest desk feature.py --format code --language python`. Supply the returned file ID to `locate desk ID --lines 2:4` or `locate desk ID --pages 1:2` and put that JSON in the record's sources array. Put the corresponding ID and version in basis for change tracking. For repository references supply the bytes at intake with `--format external --uri URI --commit SHA --path PATH`. Only the reference and hash are kept. Run `verify desk ID` to check original bytes, adding `--file PATH` for external files.
 
 ## How the files work
 

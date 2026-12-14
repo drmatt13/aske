@@ -1,0 +1,198 @@
+{
+  "format": "aske/2",
+  "preset": "ml",
+  "levels": [
+    {
+      "label": "Goals",
+      "types": [
+        "ResearchQuestion"
+      ]
+    },
+    {
+      "label": "Analysis",
+      "types": [
+        "Hypothesis",
+        "Finding",
+        "Comparison"
+      ]
+    },
+    {
+      "label": "Grounding",
+      "types": [
+        "Run",
+        "Evaluation",
+        "Ablation"
+      ]
+    },
+    {
+      "label": "Sources",
+      "types": [
+        "Config",
+        "CodeSpan",
+        "PaperExtract",
+        "DatasetCard",
+        "ModelCard",
+        "RunLog"
+      ]
+    }
+  ],
+  "entities": [
+    "Dataset",
+    "Model",
+    "Metric"
+  ],
+  "execution": [
+    "ExperimentPlan",
+    "Task"
+  ],
+  "records": {
+    "ResearchQuestion": {},
+    "Hypothesis": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Finding": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Comparison": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Run": {
+      "fields": {
+        "split": "string",
+        "seed": "number"
+      }
+    },
+    "Evaluation": {
+      "fields": {
+        "metric": {
+          "ref": "Metric"
+        },
+        "value": "number"
+      }
+    },
+    "Ablation": {
+      "fields": {
+        "removed": "string"
+      }
+    },
+    "Config": {},
+    "CodeSpan": {},
+    "PaperExtract": {},
+    "DatasetCard": {
+      "fields": {
+        "dataset": {
+          "ref": "Dataset"
+        },
+        "revision": "string"
+      }
+    },
+    "ModelCard": {
+      "fields": {
+        "model": {
+          "ref": "Model"
+        },
+        "revision": "string"
+      }
+    },
+    "RunLog": {},
+    "Dataset": {},
+    "Model": {},
+    "Metric": {},
+    "ExperimentPlan": {
+      "fields": {
+        "criterion": "string"
+      }
+    },
+    "Task": {}
+  },
+  "links": {
+    "DEPENDS_ON": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Depends on",
+        "Required by"
+      ]
+    },
+    "SUPPORTS": {
+      "channel": "support",
+      "reliance": "to",
+      "labels": [
+        "Supports",
+        "Supported by"
+      ]
+    },
+    "CONTRADICTS": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Contradicts",
+        "Contradicted by"
+      ]
+    },
+    "TESTED_BY": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Tested by",
+        "Tests"
+      ]
+    },
+    "VALIDATED_BY": {
+      "channel": "support",
+      "reliance": "from",
+      "labels": [
+        "Validated by",
+        "Validates"
+      ]
+    },
+    "REPRODUCED_BY": {
+      "channel": "support",
+      "reliance": "from",
+      "labels": [
+        "Reproduced by",
+        "Reproduces"
+      ]
+    },
+    "INVOLVES": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Involves",
+        "Involved in"
+      ],
+      "to": [
+        "Dataset",
+        "Model",
+        "Metric"
+      ]
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "format": "aske/2",
+  "preset": "business",
+  "levels": [
+    {
+      "label": "Objectives",
+      "types": [
+        "Objective",
+        "Strategy"
+      ]
+    },
+    {
+      "label": "Analysis",
+      "types": [
+        "Assessment",
+        "Risk",
+        "Opportunity"
+      ]
+    },
+    {
+      "label": "Grounding",
+      "types": [
+        "Metric",
+        "CustomerEvidence",
+        "ContractTerm",
+        "Event"
+      ]
+    },
+    {
+      "label": "Sources",
+      "types": [
+        "Extract"
+      ]
+    }
+  ],
+  "entities": [
+    "Organization",
+    "Person",
+    "Product",
+    "Market"
+  ],
+  "execution": [
+    "Initiative",
+    "Task"
+  ],
+  "records": {
+    "Objective": {},
+    "Strategy": {},
+    "Assessment": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Risk": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Opportunity": {
+      "fields": {
+        "confidence": {
+          "enum": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
+        "rationale": "string"
+      }
+    },
+    "Metric": {
+      "fields": {
+        "value": "number",
+        "unit": "string",
+        "period": "string"
+      }
+    },
+    "CustomerEvidence": {},
+    "ContractTerm": {
+      "fields": {
+        "effective": "date"
+      }
+    },
+    "Event": {
+      "fields": {
+        "date": "date"
+      }
+    },
+    "Extract": {},
+    "Organization": {},
+    "Person": {},
+    "Product": {},
+    "Market": {},
+    "Initiative": {},
+    "Task": {}
+  },
+  "links": {
+    "DEPENDS_ON": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Depends on",
+        "Required by"
+      ]
+    },
+    "SUPPORTS": {
+      "channel": "support",
+      "reliance": "to",
+      "labels": [
+        "Supports",
+        "Supported by"
+      ]
+    },
+    "CONTRADICTS": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Contradicts",
+        "Contradicted by"
+      ]
+    },
+    "INVOLVES": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Involves",
+        "Involved in"
+      ],
+      "to": [
+        "Organization",
+        "Person",
+        "Product",
+        "Market"
+      ]
+    }
+  }
+}
