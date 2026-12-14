@@ -1,0 +1,473 @@
+{
+  "format": "aske/2",
+  "preset": "case",
+  "levels": [
+    {
+      "label": "Scenario",
+      "types": [
+        "OBJECTIVE",
+        "CLAIM"
+      ]
+    },
+    {
+      "label": "Analysis",
+      "types": [
+        "THEORY",
+        "ISSUE",
+        "QUESTION",
+        "ARGUMENT"
+      ]
+    },
+    {
+      "label": "Grounding",
+      "types": [
+        "FACT",
+        "TIMELINE_EVENT",
+        "ASSERTION",
+        "LEGAL_PRECEDENT",
+        "NOTE"
+      ]
+    },
+    {
+      "label": "Sources",
+      "types": [
+        "DOCUMENT"
+      ]
+    }
+  ],
+  "entities": [
+    "PERSON",
+    "ORGANIZATION"
+  ],
+  "execution": [
+    "TASK"
+  ],
+  "fields": {
+    "category": "string",
+    "party": {
+      "enum": [
+        "ours",
+        "opposing",
+        "neutral"
+      ]
+    },
+    "priority": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    }
+  },
+  "records": {
+    "PERSON": {
+      "fields": {
+        "name": "string",
+        "roles": {
+          "list": "string"
+        },
+        "primaryRole": "string",
+        "aliases": {
+          "list": "string"
+        },
+        "organization": "string"
+      }
+    },
+    "DOCUMENT": {
+      "fields": {
+        "sourceArtifactId": "string",
+        "fileName": "string",
+        "documentId": "string"
+      }
+    },
+    "FACT": {
+      "fields": {
+        "isContextual": "boolean"
+      }
+    },
+    "TIMELINE_EVENT": {
+      "fields": {
+        "eventDate": "string",
+        "eventEndDate": "string",
+        "datePrecision": {
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "ordered": [
+            "eventDate",
+            "eventEndDate"
+          ]
+        }
+      ]
+    },
+    "ASSERTION": {
+      "fields": {
+        "personRecordId": {
+          "ref": "PERSON"
+        },
+        "attribution": {
+          "enum": [
+            "STATED",
+            "ANTICIPATED",
+            "INFERRED"
+          ]
+        },
+        "statedAt": "string",
+        "assessor": "string"
+      },
+      "attribution": true,
+      "required": [
+        "personRecordId",
+        "attribution"
+      ],
+      "rules": [
+        {
+          "when": {
+            "attribution": "ANTICIPATED"
+          },
+          "forbid": [
+            "statedAt"
+          ]
+        },
+        {
+          "when": {
+            "attribution": "INFERRED"
+          },
+          "require": [
+            "assessor",
+            "$basis"
+          ],
+          "forbid": [
+            "statedAt"
+          ]
+        }
+      ]
+    },
+    "LEGAL_PRECEDENT": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "GOOD_LAW",
+            "DISTINGUISHED",
+            "QUESTIONED",
+            "OVERRULED"
+          ]
+        },
+        "citation": "string",
+        "jurisdiction": "string",
+        "court": "string",
+        "citeChecked": "boolean"
+      }
+    },
+    "NOTE": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "OPEN_QUESTION",
+            "RESOLVED"
+          ]
+        },
+        "pinned": "boolean"
+      }
+    },
+    "THEORY": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "ADOPTED",
+            "EXPLORING",
+            "BACKUP",
+            "ABANDONED"
+          ]
+        }
+      }
+    },
+    "ISSUE": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "OPEN",
+            "RESERVED",
+            "RESOLVED"
+          ]
+        },
+        "issueType": {
+          "enum": [
+            "legal",
+            "factual",
+            "procedural",
+            "strategic"
+          ]
+        }
+      }
+    },
+    "QUESTION": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "UNANSWERED",
+            "ANSWERED"
+          ]
+        },
+        "answer": "string"
+      },
+      "rules": [
+        {
+          "when": {
+            "substatus": "ANSWERED"
+          },
+          "require": [
+            "answer"
+          ]
+        },
+        {
+          "when": {
+            "substatus": "UNANSWERED"
+          },
+          "forbid": [
+            "answer"
+          ]
+        },
+        {
+          "when": {
+            "answer": true
+          },
+          "require": [
+            "substatus"
+          ]
+        }
+      ]
+    },
+    "ARGUMENT": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "DRAFT",
+            "TRIAL_READY"
+          ]
+        }
+      }
+    },
+    "TASK": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "OPEN",
+            "IN_PROGRESS",
+            "DONE"
+          ]
+        },
+        "dueDate": "string",
+        "assignedToUserId": "string"
+      }
+    },
+    "OBJECTIVE": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "ACTIVE",
+            "AT_RISK",
+            "ACHIEVED",
+            "ABANDONED"
+          ]
+        },
+        "approach": "string",
+        "strategy": "string"
+      }
+    },
+    "CLAIM": {
+      "fields": {
+        "substatus": {
+          "enum": [
+            "ASSERTED",
+            "ANTICIPATED",
+            "WITHDRAWN",
+            "DISMISSED"
+          ]
+        },
+        "claimType": {
+          "enum": [
+            "affirmative",
+            "counterclaim",
+            "cross",
+            "third_party",
+            "defense"
+          ]
+        },
+        "reliefKinds": {
+          "list": "string"
+        },
+        "reliefAmount": "number",
+        "reliefDescription": "string",
+        "chargeOffense": "string",
+        "chargeStatuteCitation": "string",
+        "chargeDegreeOrClass": "string",
+        "chargePenaltyExposure": "string",
+        "relief": "json",
+        "charge": "json"
+      },
+      "rules": [
+        {
+          "when": {
+            "$context.caseType": "criminal"
+          },
+          "require": [
+            "charge.offense"
+          ],
+          "forbid": [
+            "relief"
+          ]
+        },
+        {
+          "when": {
+            "$context.caseType": "civil"
+          },
+          "forbid": [
+            "charge"
+          ]
+        }
+      ]
+    },
+    "ORGANIZATION": {
+      "fields": {
+        "name": "string",
+        "aliases": {
+          "list": "string"
+        }
+      }
+    }
+  },
+  "links": {
+    "REQUIRES": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Requires",
+        "Required by"
+      ]
+    },
+    "DEPENDS_ON": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Depends on",
+        "Relied on by"
+      ]
+    },
+    "DERIVED_FROM": {
+      "channel": "validity",
+      "reliance": "from",
+      "labels": [
+        "Derived from",
+        "Source of"
+      ]
+    },
+    "EVIDENCES": {
+      "channel": "support",
+      "reliance": "to",
+      "labels": [
+        "Evidences",
+        "Evidenced by"
+      ]
+    },
+    "SUPPORTS": {
+      "channel": "support",
+      "reliance": "to",
+      "labels": [
+        "Supports",
+        "Supported by"
+      ]
+    },
+    "CITES": {
+      "channel": "support",
+      "reliance": "from",
+      "labels": [
+        "Cites",
+        "Cited by"
+      ]
+    },
+    "CONTRADICTS": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Contradicts",
+        "Contradicted by"
+      ]
+    },
+    "ATTACKS": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Attacks",
+        "Attacked by"
+      ]
+    },
+    "DUPLICATES": {
+      "channel": "contest",
+      "reliance": "both",
+      "labels": [
+        "Duplicates",
+        "Duplicated by"
+      ]
+    },
+    "LEADS_TO": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Leads to",
+        "Follows from"
+      ]
+    },
+    "EXPLAINS": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Explains",
+        "Explained by"
+      ]
+    },
+    "CONTEXTUALIZES": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Contextualizes",
+        "Contextualized by"
+      ]
+    },
+    "RELATED_TO": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Related to",
+        "Related to"
+      ]
+    },
+    "INVOLVES": {
+      "channel": "none",
+      "reliance": "none",
+      "labels": [
+        "Involves",
+        "Involved in"
+      ],
+      "to": [
+        "PERSON",
+        "ORGANIZATION"
+      ]
+    }
+  },
+  "requireNote": true,
+  "impact": {
+    "accept": 2,
+    "reject": 3,
+    "sibling": false
+  }
+}

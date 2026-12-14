@@ -40,3 +40,17 @@ One local writer owns a graph. Copy a quiescent folder. The log uses one canonic
 Use `Graph.open(dir, {asOf: n})` to read a historical commit. A write handle must be current. Supply a stable `{author, key}` as the second argument to `commit` for exactly-once retries. Use `replace` or `proposeReplacement` and `acceptReplacement` for atomic changes. Merge links are proposed for reassessment. Context has its own version and lives in context.md outside records. Raw sources are never executed. Line ranges are inclusive and their UTF-8 byte spans are half-open, including captured line endings. PDF page numbers start at one. Time spans use milliseconds and regions use a normalized x, y, width, height box. External bytes must be supplied again to verify them.
 
 Changing a pinned input version makes its direct dependents stale. Recheck indirect effects with impact before withdrawal. Active records traverse active links by declared reliance, including same-level reliance. Downward traversal requires downReason. Work propagates at rank two. Proposed and provisional records, rejected records and retired or superseded history do not contribute. A flag asks for review. Nothing silently updates an assessment.
+
+## Try a case
+
+From this checkout, `node dist/cli/index.js example oj` and `node dist/cli/index.js example faxon` load the original sibling demo.zip. Elsewhere pass `--archive PATH` with that same archive. The importer verifies the archive digest before using the supplied Node data modules. It never opens a graph as a module. No original pages were supplied. The page text is explicitly synthetic, generated from document extracts. The agent thread and agent instructions stay outside the graph.
+
+```sh
+node dist/cli/index.js graph list
+node dist/cli/index.js graph check oj-simpson
+node dist/cli/index.js search oj-simpson Rockingham
+node dist/cli/index.js impact oj-simpson docrec-glove-rockingham --event reject
+node dist/cli/index.js context oj-simpson docrec-glove-rockingham --bytes 8192
+```
+
+The case preset requires a link explanation with `--note`. Original link IDs, authorship, phases and unresolved archive fields survive export. Source strength values are reconstructed from the two authored link dispositions. No strength drives a walk. Inferred attribution requires an assessor and basis. Declarative rules in a record type apply require, forbid or ordered checks to fields. A when clause matches literal strings or boolean presence. The special paths $context and $basis read the graph frame and the record inputs.

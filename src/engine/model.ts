@@ -15,7 +15,12 @@ const scalar=z.union([z.enum(['string','number','boolean','date','json']),
 const fields=z.record(symbol,z.union([scalar,z.strictObject({list:scalar})]))
 const recordSpec=z.strictObject({
   fields:fields.optional(),required:z.array(symbol).optional(),
-  attribution:z.boolean().optional()
+  attribution:z.boolean().optional(),
+  rules:z.array(z.strictObject({
+    when:z.record(z.string(),z.union([z.string(),z.boolean()])).optional(),
+    require:z.array(z.string()).optional(),forbid:z.array(z.string()).optional(),
+    ordered:z.tuple([symbol,symbol]).optional()
+  })).optional()
 })
 const linkSpec=z.strictObject({
   labels:z.tuple([label,label]),channel:z.enum(['support','validity','contest','none']),
@@ -95,10 +100,34 @@ export const linkId=(l:{from:string,type:string,to:string})=>[l.from,l.type,l.to
 export const readable=(r:RecordRow)=>r.status==='active'||r.status==='proposed'
 export const active=(r:RecordRow)=>r.status==='active'&&!r.rejectedAt&&!r.provisional
 
-export function checkFields(m:Manifest,r:RecordRow,get:(id:string)=>ObjectRow|undefined){
+export function checkFields(m:Manifest,r:RecordRow,get:(id:string)=>ObjectRow|undefined,context?:Context){
   const rule=m.records[r.type]
   if(!rule)throw Error('Undeclared type '+r.type)
   const defs={...m.fields,...rule.fields}
+  const read=(path:string):unknown=>{
+    const keys=path.split('.')
+    let value:unknown=r.fields
+    if(keys[0]==='$context'){keys.shift();value=context?.data}
+    if(path==='$basis')return r.basis.length||undefined
+    for(const key of keys){
+      if(!value||typeof value!=='object'||!Object.hasOwn(value,key))return undefined
+      value=(value as Record<string,unknown>)[key]
+    }
+    return value
+  }
+  const present=(path:string)=>{
+    const value=read(path)
+    return typeof value==='string'?!!value.trim():value!=null
+  }
+  for(const check of rule.rules??[]){
+    if(!Object.entries(check.when??{}).every(([path,v])=>typeof v==='boolean'?present(path)===v:read(path)===v))continue
+    for(const key of check.require??[])if(!present(key))throw Error('Required '+key)
+    for(const key of check.forbid??[])if(present(key))throw Error('Incompatible '+key)
+    if(check.ordered){
+      const [start,end]=check.ordered
+      if(present(end)&&(!present(start)||String(read(end))<String(read(start))))throw Error('Invalid order '+start+' / '+end)
+    }
+  }
   for(const f of rule.required??[])if(!Object.hasOwn(r.fields,f))throw Error('Required field '+f)
   for(const [key,value] of Object.entries(r.fields)){
     const spec=defs[key]

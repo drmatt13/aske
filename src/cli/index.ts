@@ -7,11 +7,13 @@ import {Graph} from '../engine/graph.js'
 import {json,label,linkId,slug} from '../engine/model.js'
 import {locatorSchema} from '../engine/sources.js'
 import {address,named,preset,workspace} from '../engine/workspace.js'
+import {loadCase,importCase} from '../examples/cases.js'
 
 const help=[
   'ASKĒ   aske [--graphs DIR] [--author NAME] COMMAND',
   '',
   '  graph create NAME (--preset PRESET | --manifest FILE)',
+  '  example oj|faxon [--archive PATH]',
   '  graph list | graph show NAME | graph check NAME',
   '  ingest NAME FILE [--format text|markdown|code|pdf|external] [--language LANG]',
   '                   [--reliability LABEL] [--synthetic] [--replace HASH]',
@@ -36,7 +38,7 @@ const help=[
 const string={type:'string'} as const
 const flag={type:'boolean'} as const
 const options={
-  help:{...flag,short:'h'},graphs:string,author:string,manifest:string,preset:string,
+  help:{...flag,short:'h'},graphs:string,author:string,manifest:string,preset:string,archive:string,
   format:string,language:string,reliability:string,synthetic:flag,replace:string,uri:string,commit:string,path:string,
   file:string,lines:string,pages:string,note:string,'down-reason':string,reason:string,
   chunks:flag,records:flag,limit:string,type:string,fields:string,event:string,
@@ -70,6 +72,11 @@ export async function command(argv:string[]=process.argv.slice(2)):Promise<unkno
   }
 
   switch(action){
+    case 'example':{
+      check(1,'archive')
+      const g=importCase(root,await loadCase(name,v.archive))
+      return {name:g.manifest.name,records:g.records.length,links:g.links.length,files:g.files.length}
+    }
     case 'graph create':{
       check(1,'preset manifest')
       if(!!v.manifest===!!v.preset)throw Error('Choose exactly one of --preset or --manifest')

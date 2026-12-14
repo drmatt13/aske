@@ -92,6 +92,8 @@ export class State {
     if(!this.graphVersion&&!graph)throw Error('Missing manifest')
     const get:Lookup=id=>next.get(id)??this.get(id)
     const m=this.manifest
+    const frame=rows.find(r=>r.kind==='context')??this.context
+    if(context)for(const r of this.records)if(!next.has(r.id)&&active(r))checkFields(m,r,get,frame)
     for(const r of next.values()){
       const old=this.get(r.id)
       if(r.version!==(old?.version??0)+1||old&&(old.kind!==r.kind||
@@ -103,6 +105,8 @@ export class State {
         if(!rule||r.id!==linkId(r)||a?.kind!=='record'||b?.kind!=='record'||a.id===b.id)
           throw Error('Invalid link '+r.id)
         if(m.requireNote&&!r.note)throw Error('Link requires explanation')
+        if(m.records[a.type].attribution&&m.entities.includes(b.type)&&Object.values(a.fields).includes(b.id))
+          throw Error('Attribution uses a field reference only')
         for(const [end,record] of [['from',a],['to',b]] as const){
           const allowed=rule[end]
           const entity=m.entities.includes(record.type)
@@ -110,7 +114,7 @@ export class State {
             throw Error('Disallowed endpoint '+record.type+' on '+r.id)
         }
       }else if(r.kind==='record'){
-        checkFields(m,r,get)
+        checkFields(m,r,get,frame)
         if(old?.kind==='record'&&old.status==='active'&&r.status==='proposed')throw Error('Propose a successor instead')
         if(old?.kind==='record'&&old.proposalSet&&r.status!=='proposed'&&old.status==='proposed'){
           for(const id of old.proposalSet)if(next.get(id)?.status!==r.status)
@@ -153,7 +157,7 @@ export class State {
         if(r.status==='retired'){
           for(const ref of this.records){
             const live=get(ref.id)
-            if(live?.kind==='record'&&live.status!=='retired'&&live.status!=='superseded')checkFields(m,live,get)
+            if(live?.kind==='record'&&live.status!=='retired'&&live.status!=='superseded')checkFields(m,live,get,frame)
           }
         }
       }else if(old?.kind==='file'){
