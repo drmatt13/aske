@@ -14,5 +14,5 @@
     "noEmitOnError": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src"]
+  "include": ["src", "src/presets/*.json"]
 }
